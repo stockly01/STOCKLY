@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FREEDOM Business Manager</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,Arial}
+body{margin:0;color:#111827;min-height:100vh;background:
+radial-gradient(circle at 10% 10%,rgba(14,159,90,.55),transparent 35%),
+radial-gradient(circle at 90% 20%,rgba(124,58,237,.50),transparent 35%),
+radial-gradient(circle at 50% 90%,rgba(37,99,235,.55),transparent 40%),
+linear-gradient(135deg,#050B1F,#0B1F4A 55%,#06281B);
+background-attachment:fixed}
+header{color:#fff;padding:28px 18px 10px;text-align:center}
+header h1{font-size:34px;letter-spacing:3px;text-shadow:0 4px 20px rgba(14,159,90,.8)}
+header h1{margin:0}header p{margin:4px 0;opacity:.9;font-size:13px}
+.wrap{padding:16px;max-width:950px;margin:auto}
+.card{background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 20px 45px rgba(0,0,0,.35);backdrop-filter:blur(14px)}
+label{font-size:13px;font-weight:700;color:#374151}
+input,select,button{width:100%;padding:14px;margin:5px 0 10px;border-radius:12px;border:1px solid #E5E7EB;font-size:16px;background:#fff}
+button{background:#0E9F5A;color:#fff;border:none;font-weight:800}
+.dark{background:#0B1F4A}.red{background:#DC2626}
+.lang{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang button{background:#fff;color:#0B1F4A;border:2px solid #0B1F4A}
+.lang button.active{background:#0B1F4A;color:#fff}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tile{aspect-ratio:1/1;border-radius:20px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer}
+.tile span{font-size:42px}.tile b{font-size:17px;margin-top:8px}.tile small{opacity:.9}
+.t1{background:linear-gradient(135deg,#0B1F4A,#2563EB)}.t2{background:linear-gradient(135deg,#0E9F5A,#16A34A)}
+.t3{background:linear-gradient(135deg,#F59E0B,#F97316)}.t4{background:linear-gradient(135deg,#7C3AED,#DB2777)}
+.t5{background:linear-gradient(135deg,#DC2626,#991B1B)}.t6{background:linear-gradient(135deg,#0891B2,#0E7490)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border-radius:16px;padding:16px;color:#fff;background:#0B1F4A}
+.box small{opacity:.85}.box b{display:block;font-size:20px;margin-top:5px}
+.green{background:#0E9F5A}.orange{background:#F59E0B}.purple{background:#7C3AED}
+.up{color:#A7F3D0;font-weight:800}.down{color:#FECACA;font-weight:800}
+.prod{border:1px solid #E5E7EB;border-radius:16px;padding:15px;margin:10px 0;background:#F9FAFB}
+.mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-top:10px}
+.mini div{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:10px}.mini b{display:block}
+.bar{height:12px;background:#E5E7EB;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#0E9F5A}
+.small{font-size:13px;color:#6B7280}.warn{color:#DC2626;font-weight:800}.soon{color:#D97706;font-weight:800}
+.section{display:none}.section.active{display:block}
+</style></head><body>
+<header><h1>📊 FREEDOM</h1><p>Business Management System • 0625 387 686</p></header>
+<div class="wrap">
+<div class="card"><label>🌐 Language / Lugha</label>
+<div class="lang"><button id="btnSw" onclick="setLang('sw')">🇹🇿 Kiswahili</button><button id="btnEn" onclick="setLang('en')">🇬🇧 English</button></div></div>
+
+<div id="loginView" class="card">
+<h3 data-t="login"></h3>
+<label data-t="username"></label><input id="user">
+<label>PIN</label><input id="pin" type="password">
+<button onclick="login()" data-t="loginBtn"></button>
+<p class="small">Super: super / 9999<br>Boss: demo / 1234<br><span data-t="worker"></span>: demo / 1111</p>
+<div id="lockBox"></div>
+</div>
+
+<div id="superView" style="display:none"><div class="card">
+<button class="dark" onclick="logout()">LOGOUT</button>
+<h3>👑 Super Admin</h3><div id="stats"></div>
+<h4 data-t="addShop"></h4>
+<label data-t="shopName"></label><input id="shopName">
+<label data-t="username"></label><input id="shopUser">
+<label data-t="bossPin"></label><input id="bossPin">
+<label data-t="workerPin"></label><input id="workerPin">
+<label data-t="phone"></label><input id="shopPhone">
+<label data-t="shopExpiry"></label><input id="shopExpiry" type="date">
+<label data-t="plan"></label>
+<select id="shopPlan"><option value="15000">Starter - TZS 15,000</option><option value="30000" selected>Business - TZS 30,000</option><option value="50000">Pro - TZS 50,000</option></select>
+<button onclick="addShop()" data-t="createShop"></button>
+<h4 data-t="allShops"></h4><div id="shopsList"></div>
+</div></div>
+
+<div id="shopView" style="display:none">
+<button class="dark" onclick="logout()">LOGOUT</button>
+<div class="card" style="margin-bottom:0"><h3 id="shopTitle" style="margin:0"></h3><p id="roleInfo" class="small"></p></div>
+<div class="menu">
+<div class="tile t1" onclick="openSection('dashSec')"><span>📈</span><b data-t="dashboard"></b><small data-t="salesStatus"></small></div>
+<div class="tile t2" onclick="openSection('addSec')"><span>➕</span><b data-t="addProduct"></b><small>Stock</small></div>
+<div class="tile t3" onclick="openSection('searchSec')"><span>🔍</span><b data-t="searchItem"></b><small data-t="product"></small></div>
+<div class="tile t4" onclick="openSection('saleSec')"><span>🛒</span><b data-t="recordSale"></b><small data-t="today"></small></div>
+<div class="tile t5" onclick="openSection('expirySec')"><span>⏰</span><b>Expiry Date</b><small data-t="expiring"></small></div>
+<div class="tile t6" onclick="openSection('reportSec')"><span>🏆</span><b data-t="report"></b><small data-t="topProduct"></small></div>
+</div>
+
+<div id="dashSec" class="card section active"><h3 data-t="salesStatus"></h3><div id="dash"></div></div>
+
+<div id="addSec" class="card section">
+<h3 data-t="addProduct"></h3>
+<label data-t="productName"></label><input id="prodName" placeholder="Maembe / Soksi / Mafuta">
+<label data-t="unit"></label>
+<select id="prodUnit">
+<option value="whole">🧦 Kipande Kizima / Whole (1,2,3)</option>
+<option value="half">½ Nusu / Half (0.5,1,1.5)</option>
+<option value="quarter">¼ Robo / Quarter (0.25,0.5)</option>
+<option value="dozen">📦 Dozen (12,24)</option>
+<option value="kg">⚖️ KG (0.25,0.5,1)</option>
+<option value="litre">🥛 Litre (0.25,0.5,1)</option>
+</select>
+<label data-t="qtyAdd"></label><input id="prodStock" type="number" step="any" oninput="calcPreview()">
+<label data-t="buyingPrice"></label><input id="prodCost" type="number" oninput="calcPreview()">
+<label data-t="sellingPrice"></label><input id="prodPrice" type="number" oninput="calcPreview()">
+<label data-t="expiryDate"></label><input id="prodExpiry" type="date">
+<div id="preview" class="prod"></div>
+<button onclick="addProduct()" data-t="addStock"></button>
+</div>
+
+<div id="searchSec" class="card section"><h3 data-t="searchItem"></h3>
+<input id="searchProd" placeholder="🔍..." oninput="renderProducts()"><div id="productsList"></div></div>
+
+<div id="saleSec" class="card section"><h3 data-t="recordSale"></h3>
+<label data-t="searchItem"></label><input id="saleSearch" oninput="renderSaleOptions()">
+<label data-t="product"></label><select id="saleProduct" onchange="onSaleProduct()"></select>
+<label data-t="qtySold"></label><input id="saleQty" type="number" step="any" value="1" oninput="calcSale()">
+<div id="unitHint" class="small"></div><div id="salePreview"></div>
+<button onclick="recordSale()" data-t="saveSale"></button><div id="todaySales"></div></div>
+
+<div id="expirySec" class="card section"><h3>⏰ Expiry Date</h3><div id="expiryList"></div></div>
+<div id="reportSec" class="card section"><h3 data-t="report"></h3>
+<h4 data-t="topProduct"></h4><div id="topList"></div>
+<h4 data-t="slowProduct"></h4><div id="slowList"></div></div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const norm=s=>(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const money=n=>'TZS '+Number(n).toLocaleString();
+let lang=localStorage.getItem('lang')||'sw';
+let shops=JSON.parse(localStorage.getItem('shops2')||'[{"name":"DEMO SHOP","user":"demo","bossPin":"1234","workerPin":"1111","phone":"0754000000","expiry":"2099-12-31","plan":30000}]');
+let products=JSON.parse(localStorage.getItem('products')||'[]');
+let sales=JSON.parse(localStorage.getItem('sales')||'[]');
+let currentShop=null,currentRole='';
+const T={
+sw:{login:'🔐 Ingia',username:'Jina la Mtumiaji',loginBtn:'INGIA',worker:'Mfanyakazi',addShop:'➕ Ongeza Duka',shopExpiry:'Tarehe ya Kuisha kwa Duka',createShop:'TENGENEZA DUKA',dashboard:'Dashboard',salesStatus:'Hali ya Mauzo',topProduct:'Bidhaa Inayotoka Sana',slowProduct:'Bidhaa Isiyotoka',expiring:'Zinazoisha Muda',recordSale:'Rekodi Mauzo',searchItem:'Tafuta Bidhaa',product:'Bidhaa',qtySold:'Idadi Iliyouzwa',saveSale:'✅ HIFADHI MAUZO',addProduct:'Ongeza Bidhaa',productName:'Jina la Bidhaa',unit:'Kipimo / Inauzwa vipi?',qtyAdd:'Idadi Unayoongeza',buyingPrice:'Bei ya Kununua (kitu 1)',sellingPrice:'Bei ya Kuuza (kitu 1)',expiryDate:'Expiry Date ya Bidhaa',addStock:'➕ ONGEZA STOCK',today:'Leo',yesterday:'Jana',week:'Siku 7',month:'Mwezi Huu',lastMonth:'Mwezi uliopita',profitToday:'Faida ya Leo',stockValue:'Thamani ya Stock',lowStock:'Zinazoisha Stock',up:'▲ IMEPANDA',down:'▼ IMESHUKA',remaining:'Zimebaki',sold:'Zimeuzwa',buy:'Kununua',sell:'Kuuza',totalValue:'Thamani Yote',expectedProfit:'Faida Inayotarajiwa',expired:'IMEISHA MUDA',daysLeft:'siku zimebaki',noData:'Bado hakuna data',salesToday:'Mauzo ya Leo',by:'Ameuza',report:'Ripoti',priceError:'❌ Bei ya kuuza haiwezi kuwa chini au sawa na bei ya kununua!',unitError:'❌ Idadi hii hairuhusiwi kwa kipimo hiki',shopName:'Jina la Duka',bossPin:'PIN ya Boss',workerPin:'PIN ya Mfanyakazi',phone:'Namba ya Simu',plan:'Kifurushi cha Malipo',allShops:'Maduka Yote',income:'Mapato kwa Mwezi',activeShops:'Maduka Yanayofanya Kazi',locked:'IMEFUNGWA',active:'INAFANYA KAZI',extend:'ONGEZA SIKU 30',fillAll:'Jaza kila kitu',usernameExists:'Username hii ipo tayari',shopCreated:'Duka limetengenezwa'},
+en:{login:'🔐 Login',username:'Username',loginBtn:'LOGIN',worker:'Worker',addShop:'➕ Add Shop',shopExpiry:'Shop Expiry Date',createShop:'CREATE SHOP',dashboard:'Dashboard',salesStatus:'Sales Status',topProduct:'Best Selling',slowProduct:'Slow Moving',expiring:'Expiring Soon',recordSale:'Record Sale',searchItem:'Search Item',product:'Product',qtySold:'Quantity Sold',saveSale:'✅ SAVE SALE',addProduct:'Add Product',productName:'Product Name',unit:'Unit / How is it sold?',qtyAdd:'Quantity to Add',buyingPrice:'Buying Price (single item)',sellingPrice:'Selling Price (single item)',expiryDate:'Product Expiry Date',addStock:'➕ ADD STOCK',today:'Today',yesterday:'Yesterday',week:'Last 7 Days',month:'This Month',lastMonth:'Last Month',profitToday:'Profit Today',stockValue:'Stock Value',lowStock:'Low Stock',up:'▲ INCREASED',down:'▼ DECREASED',remaining:'Remaining',sold:'Sold',buy:'Buying',sell:'Selling',totalValue:'Total Value',expectedProfit:'Expected Profit',expired:'EXPIRED',daysLeft:'days left',noData:'No data yet',salesToday:'Sales Today',by:'Sold by',report:'Reports',priceError:'❌ Selling price cannot be lower than buying price!',unitError:'❌ This quantity is not allowed for this unit',shopName:'Shop Name',bossPin:'Boss PIN',workerPin:'Worker PIN',phone:'Phone Number',plan:'Payment Plan',allShops:'All Shops',income:'Monthly Income',activeShops:'Active Shops',locked:'LOCKED',active:'ACTIVE',extend:'ADD 30 DAYS',fillAll:'Fill everything',usernameExists:'Username already exists',shopCreated:'Shop created'}
+};
+const UNITS={whole:{step:1,label:'1, 2, 3'},half:{step:0.5,label:'0.5, 1, 1.5'},quarter:{step:0.25,label:'0.25, 0.5'},dozen:{step:12,label:'12, 24'},kg:{step:0.25,label:'0.25kg, 0.5kg, 1kg'},litre:{step:0.25,label:'0.25L, 0.5L, 1L'}};
+function t(k){return T[lang][k]||k;}
+function validQty(q,u){let s=(UNITS[u]||UNITS.whole).step;return q>0&&Math.abs(q/s-Math.round(q/s))<0.001;}
+function save(){localStorage.setItem('shops2',JSON.stringify(shops));localStorage.setItem('products',JSON.stringify(products));localStorage.setItem('sales',JSON.stringify(sales));}
+function expired(s){return new Date(s.expiry)<new Date(new Date().toDateString());}
+function logout(){location.reload();}
+function setLang(l){lang=l;localStorage.setItem('lang',l);applyLang();}
+function applyLang(){
+ document.querySelectorAll('[data-t]').forEach(e=>e.innerText=t(e.dataset.t));
+ $('btnSw').className=lang=='sw'?'active':'';$('btnEn').className=lang=='en'?'active':'';
+ if(currentShop)renderAll();
+ if($('superView').style.display=='block')renderShops();
+}
+function openSection(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+function login(){
+ let u=norm($('user').value),p=$('pin').value.trim();
+ if(u=='super'&&p=='9999'){$('loginView').style.display='none';$('superView').style.display='block';renderShops();return;}
+ let s=shops.find(x=>x.user==u&&(x.bossPin==p||x.workerPin==p));
+ if(!s)return alert('Wrong PIN');
+ if(expired(s)){$('lockBox').innerHTML='<div class="prod">⛔ LOCKED '+s.expiry+'<br>FREEDOM 0625387686</div>';return;}
+ currentShop=s;currentRole=s.bossPin==p?'BOSS':t('worker').toUpperCase();
+ $('loginView').style.display='none';$('shopView').style.display='block';
+ $('shopTitle').innerText='🏪 '+s.name;$('roleInfo').innerText=currentRole+' • '+s.expiry;
+ renderAll();
+}
+function addShop(){
+ let s={name:$('shopName').value.trim(),user:norm($('shopUser').value),bossPin:$('bossPin').value.trim(),workerPin:$('workerPin').value.trim(),phone:$('shopPhone').value.trim(),expiry:$('shopExpiry').value,plan:$('shopPlan').value};
+ if(!s.name||!s.user||!s.bossPin||!s.workerPin||!s.expiry)return alert(t('fillAll'));
+ if(shops.find(x=>x.user==s.user))return alert(t('usernameExists'));
+ shops.push(s);save();renderShops();
+ alert('✅ '+t('shopCreated')+'\nBoss: '+s.user+' / '+s.bossPin+'\n'+t('worker')+': '+s.user+' / '+s.workerPin);
+}
+function extendShop(i){let d=new Date(shops[i].expiry);if(d<new Date())d=new Date();d.setDate(d.getDate()+30);shops[i].expiry=d.toISOString().slice(0,10);save();renderShops();}
+function renderShops(){
+ let a=shops.filter(s=>!expired(s));
+ $('stats').innerHTML=`<div class="grid"><div class="box green"><small>${t('income')}</small><b>${money(a.reduce((x,s)=>x+ +s.plan,0))}</b></div><div class="box"><small>${t('activeShops')}</small><b>${a.length}/${shops.length}</b></div></div>`;
+ $('shopsList').innerHTML=shops.map((s,i)=>`<div class="prod"><b>${s.name}</b> ${expired(s)?'⛔ '+t('locked'):'✅ '+t('active')}<br><span class="small">Boss: ${s.user} / ${s.bossPin}<br>${t('worker')}: ${s.user} / ${s.workerPin}<br>${t('phone')}: ${s.phone}<br>${money(s.plan)} • ${t('shopExpiry')}: ${s.expiry}</span><button onclick="extendShop(${i})">${t('extend')}</button></div>`).join('');
+}
+function calcPreview(){
+ let q=+$('prodStock').value||0,c=+$('prodCost').value||0,p=+$('prodPrice').value||0;
+ $('preview').innerHTML=(c&&p&&p<=c)?`<span class="warn">${t('priceError')}</span>`:q?`${t('buy')}: ${q} x ${c.toLocaleString()} = <b>${money(q*c)}</b><br>${t('sell')}: ${q} x ${p.toLocaleString()} = <b>${money(q*p)}</b><br>${t('expectedProfit')}: <b>${money(q*(p-c))}</b>`:'';
+}
+function addProduct(){
+ let name=$('prodName').value.trim().replace(/\s+/g,' '),unit=$('prodUnit').value,stock=+$('prodStock').value,cost=+$('prodCost').value,price=+$('prodPrice').value,expiry=$('prodExpiry').value;
+ if(!name||!stock||!cost||!price||!expiry)return alert(t('fillAll'));
+ if(price<=cost)return alert(t('priceError'));
+ if(!validQty(stock,unit))return alert(t('unitError')+': '+UNITS[unit].label);
+ let p=products.find(x=>x.shop==currentShop.user&&norm(x.name)==norm(name)&&x.expiry==expiry);
+ if(p){p.stock+=stock;p.cost=cost;p.price=price;p.unit=unit;alert('✅ '+p.name+' = '+p.stock);}
+ else products.push({id:Date.now(),shop:currentShop.user,name,unit,stock,cost,price,expiry,sold:0});
+ save();renderAll();openSection('searchSec');
+ $('prodName').value=$('prodStock').value=$('prodCost').value=$('prodPrice').value='';calcPreview();
+}
+function myProducts(){return products.filter(p=>p.shop==currentShop.user);}
+function mySales(){return sales.filter(s=>s.shop==currentShop.user);}
+function expiryText(p){
+ let days=Math.ceil((new Date(p.expiry)-new Date(new Date().toDateString()))/86400000);
+ if(days<0)return `<span class="warn">⛔ ${t('expired')} ${p.expiry}</span>`;
+ if(days<=30)return `<span class="soon">⏰ ${p.expiry} (${days} ${t('daysLeft')})</span>`;
+ return `<span class="small">Expiry: ${p.expiry}</span>`;
+}
+function renderProducts(){
+ let q=norm($('searchProd').value);
+ $('productsList').innerHTML=myProducts().filter(p=>norm(p.name).includes(q)).map(p=>`<div class="prod"><b>${p.name}</b> ${p.stock<=5?'⚠️':''}<br>${expiryText(p)}<div class="mini"><div>${t('remaining')}<b>${p.stock}</b></div><div>${t('sold')}<b>${p.sold||0}</b></div><div>${t('sell')} 1<b>${p.price.toLocaleString()}</b></div></div><p>${t('buy')} 1: ${(+p.cost||0).toLocaleString()}<br><b>${t('totalValue')}: ${money(p.stock*p.price)}</b></p></div>`).join('')||t('noData');
+}
+function renderSaleOptions(){
+ let q=norm($('saleSearch').value);
+ $('saleProduct').innerHTML=myProducts().filter(p=>norm(p.name).includes(q)&&p.stock>0).map(p=>`<option value="${p.id}">${p.name} - ${money(p.price)} (${p.stock})</option>`).join('');
+ onSaleProduct();
+}
+function onSaleProduct(){
+ let p=myProducts().find(x=>x.id==$('saleProduct').value);
+ if(p){let step=UNITS[p.unit||'whole'].step;$('saleQty').step=step;$('saleQty').value=step;$('unitHint').innerText=UNITS[p.unit||'whole'].label;}
+ calcSale();
+}
+function calcSale(){let p=myProducts().find(x=>x.id==$('saleProduct').value),q=+$('saleQty').value||0;$('salePreview').innerHTML=p?`<div class="prod">${p.name}: ${q} x ${p.price.toLocaleString()} = <b>${money(q*p.price)}</b></div>`:'';}
+function recordSale(){
+ let p=myProducts().find(x=>x.id==$('saleProduct').value),q=+$('saleQty').value;
+ if(!p||!q)return alert(t('fillAll'));
+ if(!validQty(q,p.unit||'whole'))return alert(t('unitError')+'\n'+UNITS[p.unit||'whole'].label);
+ if(p.stock<q)return alert(t('remaining')+': '+p.stock);
+ p.stock-=q;p.sold=(p.sold||0)+q;
+ sales.unshift({id:Date.now(),shop:currentShop.user,product:p.name,qty:q,total:q*p.price,profit:q*(p.price-(p.cost||0)),by:currentRole,time:Date.now()});
+ save();renderAll();alert('✅ '+money(q*p.price));
+}
+function sumBetween(a,b){return mySales().filter(s=>s.time>=a&&s.time<b).reduce((x,s)=>x+s.total,0);}
+function trend(now,before){if(!before)return now?'▲':'—';let d=Math.round((now-before)/before*100);return `<span class="${d>=0?'up':'down'}">${d>=0?t('up'):t('down')} ${Math.abs(d)}%</span>`;}
+function renderDash(){
+ let now=new Date(),day=86400000,ts=new Date(now.toDateString()).getTime();
+ let today=sumBetween(ts,ts+day),yesterday=sumBetween(ts-day,ts);
+ let week=sumBetween(ts-6*day,ts+day),lastWeek=sumBetween(ts-13*day,ts-6*day);
+ let ms=new Date(now.getFullYear(),now.getMonth(),1).getTime(),lms=new Date(now.getFullYear(),now.getMonth()-1,1).getTime();
+ let month=sumBetween(ms,Date.now()+1),lastMonth=sumBetween(lms,ms);
+ let profit=mySales().filter(s=>s.time>=ts).reduce((a,s)=>a+(s.profit||0),0);
+ $('dash').innerHTML=`<div class="grid">
+ <div class="box green"><small>${t('today')}</small><b>${money(today)}</b>${trend(today,yesterday)}<br><small>${t('yesterday')} ${money(yesterday)}</small></div>
+ <div class="box"><small>${t('profitToday')}</small><b>${money(profit)}</b></div>
+ <div class="box orange"><small>${t('week')}</small><b>${money(week)}</b>${trend(week,lastWeek)}</div>
+ <div class="box purple"><small>${t('month')}</small><b>${money(month)}</b>${trend(month,lastMonth)}</div>
+ <div class="box"><small>${t('stockValue')}</small><b>${money(myProducts().reduce((a,p)=>a+p.stock*p.price,0))}</b></div>
+ <div class="box red"><small>⚠️ ${t('lowStock')}</small><b>${myProducts().filter(p=>p.stock<=5).length}</b></div></div>`;
+ let by={};mySales().forEach(s=>by[s.product]=(by[s.product]||0)+s.qty);
+ let sorted=Object.entries(by).sort((a,b)=>b[1]-a[1]),max=sorted[0]?.[1]||1;
+ $('topList').innerHTML=sorted.slice(0,5).map(([n,q])=>`<div class="prod"><b>${n}</b> ${q}<div class="bar"><i style="width:${q/max*100}%"></i></div></div>`).join('')||t('noData');
+ $('slowList').innerHTML=[...myProducts()].sort((a,b)=>(a.sold||0)-(b.sold||0)).slice(0,5).map(p=>`<div class="prod"><b>${p.name}</b><br><span class="small">${t('sold')} ${p.sold||0} • ${t('remaining')} ${p.stock}</span></div>`).join('')||t('noData');
+ $('expiryList').innerHTML=myProducts().sort((a,b)=>new Date(a.expiry)-new Date(b.expiry)).map(p=>`<div class="prod"><b>${p.name}</b> (${p.stock})<br>${expiryText(p)}</div>`).join('')||t('noData');
+ $('todaySales').innerHTML=`<h4>${t('salesToday')}</h4>`+mySales().filter(s=>s.time>=ts).map(s=>`<div class="prod"><b>${s.product} x${s.qty}</b> ${money(s.total)}<br><span class="small">${new Date(s.time).toLocaleTimeString()} • ${t('by')}: ${s.by}</span></div>`).join('');
+}
+function renderAll(){renderProducts();renderSaleOptions();renderDash();calcPreview();}
+applyLang();save();
+</script></body></html>
